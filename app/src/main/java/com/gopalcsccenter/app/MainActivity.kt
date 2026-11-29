@@ -54,6 +54,34 @@ class MainActivity : AppCompatActivity() {
     private val firebaseAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
     private var adminVerificationId: String? = null
     private var cloudBillsListener: ListenerRegistration? = null
+    private val screenHistory = mutableListOf<android.view.View>()
+    private var restoringPreviousScreen = false
+
+    override fun setContentView(view: android.view.View) {
+        if (!restoringPreviousScreen) {
+            val content = window.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
+            val currentScreen = content?.getChildAt(0)
+            if (currentScreen != null && currentScreen !== view) {
+                screenHistory.add(currentScreen)
+            }
+        }
+        super.setContentView(view)
+    }
+
+    override fun onBackPressed() {
+        if (screenHistory.isNotEmpty()) {
+            val previousScreen = screenHistory.removeAt(screenHistory.lastIndex)
+            restoringPreviousScreen = true
+            try {
+                super.setContentView(previousScreen)
+            } finally {
+                restoringPreviousScreen = false
+            }
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showHome()
@@ -163,6 +191,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHome() {
+        screenHistory.clear()
         val density = resources.displayMetrics.density
         fun dp(value: Int): Int = (value * density).toInt()
 
