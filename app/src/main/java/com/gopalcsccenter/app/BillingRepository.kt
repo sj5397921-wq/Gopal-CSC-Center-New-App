@@ -37,6 +37,27 @@ object BillingRepository {
             }
     }
 
+    fun deleteBill(
+        billNumber: String,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        if (!isAdmin()) {
+            onComplete(false, "फक्त Admin अर्ज डिलीट करू शकतो.")
+            return
+        }
+        val id = billNumber.trim()
+        if (id.isBlank()) {
+            onComplete(false, "अर्ज क्रमांक उपलब्ध नाही")
+            return
+        }
+        db.collection("billingRecords").document(id)
+            .delete()
+            .addOnSuccessListener { onComplete(true, null) }
+            .addOnFailureListener { error ->
+                onComplete(false, error.localizedMessage ?: "Cloud मधून अर्ज डिलीट झाला नाही")
+            }
+    }
+
     fun listenToBills(
         onChanged: (List<Map<String, Any>>) -> Unit,
         onError: (String) -> Unit
