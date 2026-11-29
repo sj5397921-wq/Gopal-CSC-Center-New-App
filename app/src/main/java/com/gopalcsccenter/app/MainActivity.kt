@@ -2405,7 +2405,7 @@ class MainActivity : AppCompatActivity() {
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("GSC", stampCx, stampCy + 5f, stampCenterPaint)
+        canvas.drawText("CSC", stampCx, stampCy + 5f, stampCenterPaint)
         canvas.drawText("AUTHORIZED", stampCx, stampCy + 20f, stampTextPaint)
         canvas.drawText("धन्यवाद! आपली सेवा करण्याची संधी दिल्याबद्दल आभारी आहोत.", 48f, 795f, smallPaint)
 
