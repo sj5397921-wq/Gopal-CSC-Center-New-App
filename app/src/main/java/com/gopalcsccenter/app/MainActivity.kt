@@ -180,7 +180,14 @@ class MainActivity : AppCompatActivity() {
         val field = EditText(this).apply {
             hint = hintText
             textSize = 17f
-            inputType = fieldInputType
+            inputType = if (fieldInputType == InputType.TYPE_CLASS_PHONE) {
+                InputType.TYPE_CLASS_NUMBER
+            } else {
+                fieldInputType
+            }
+            if (fieldInputType == InputType.TYPE_CLASS_PHONE) {
+                filters = arrayOf(android.text.InputFilter.LengthFilter(10))
+            }
             setSingleLine(true)
             setPadding(14, 12, 14, 12)
         }
