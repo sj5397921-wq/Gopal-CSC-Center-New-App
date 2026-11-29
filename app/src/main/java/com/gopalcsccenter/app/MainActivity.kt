@@ -485,22 +485,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun serviceIconFor(service: String): String {
-            val name = service.lowercase(Locale.ROOT)
-            return when {
-                listOf("आधार", "aadhaar", "aadhar").any { name.contains(it) } -> "🪪"
-                listOf("पॅन", "pan card", "pan").any { name.contains(it) } -> "💳"
-                listOf("महाडिबीटी", "mahadbt", "शेतकरी", "कृषी", "बियाणे", "पीक", "farmer", "crop", "agri").any { name.contains(it) } -> "🌾"
-                listOf("जात", "उत्पन्न", "रहिवासी", "प्रमाणपत्र", "certificate", "caste", "income", "domicile").any { name.contains(it) } -> "📜"
-                listOf("lic", "विमा", "इन्शुरन्स", "पेन्शन", "प्रीमियम", "insurance", "pension").any { name.contains(it) } -> "💰"
-                listOf("घर", "मालमत्ता", "property", "housing").any { name.contains(it) } -> "🏠"
-                listOf("रेल्वे", "ट्रेन", "railway", "train").any { name.contains(it) } -> "🚆"
-                listOf("बस", "bus").any { name.contains(it) } -> "🚌"
-                listOf("विमान", "flight", "air ticket").any { name.contains(it) } -> "✈️"
-                listOf("फॉर्म", "अर्ज", "form", "application").any { name.contains(it) } -> "📝"
-                listOf("प्रिंट", "झेरॉक्स", "xerox", "print").any { name.contains(it) } -> "🖨️"
-                listOf("बँक", "बँकिंग", "bank", "payment", "पेमेंट").any { name.contains(it) } -> "🏦"
-                else -> "🧩"
+            val name = service.lowercase(Locale.ROOT).replace(" ", "")
+            val iconRules = listOf(
+                listOf("आधार", "aadhaar", "aadhar") to "🪪",
+                listOf("पॅन", "pan card", "pancard") to "💳",
+                listOf("महाडिबीटी", "mahadbt", "शेतकरी", "कृषी", "बियाणे", "पीक", "farmer", "crop", "agri", "कापूस", "cci", "pmkisan", "पीएमकिसान") to "🌾",
+                listOf("जात", "उत्पन्न", "रहिवासी", "प्रमाणपत्र", "certificate", "caste", "income", "domicile", "अधिवास") to "📜",
+                listOf("lic", "विमा", "इन्शुरन्स", "पेन्शन", "प्रीमियम", "insurance", "pension", "nps") to "💰",
+                listOf("घर", "मालमत्ता", "property", "housing") to "🏠",
+                listOf("रेल्वे", "ट्रेन", "railway", "train", "irctc") to "🚆",
+                listOf("बस", "bus") to "🚌",
+                listOf("विमान", "flight", "airticket") to "✈️",
+                listOf("फॉर्म", "अर्ज", "form", "application", "नोंदणी", "registration") to "📝",
+                listOf("प्रिंट", "झेरॉक्स", "xerox", "print", "फोटो", "photo") to "🖨️",
+                listOf("बँक", "बँकिंग", "bank", "payment", "पेमेंट", "upi") to "🏦",
+                listOf("रेशन", "शिधापत्रिका", "ration") to "🛒",
+                listOf("मतदार", "voter", "election") to "🗳️",
+                listOf("ड्रायव्हिंग", "वाहन", "driving", "licence", "license", "rcbook") to "🚗",
+                listOf("पासपोर्ट", "passport") to "🛂",
+                listOf("जन्म", "मृत्यू", "birth", "death") to "👶",
+                listOf("वीज", "लाईट", "electricity", "बिलभरणा") to "💡",
+                listOf("मोबाईल", "रिचार्ज", "recharge", "mobile") to "📱",
+                listOf("शिक्षण", "विद्यार्थी", "scholarship", "शिष्यवृत्ती", "education") to "🎓",
+                listOf("आरोग्य", "health", "आयुष्मान", "आभा") to "🏥",
+                listOf("पोलीस", "police", "चरित्र") to "👮"
+            )
+            iconRules.firstOrNull { (keywords, _) -> keywords.any { name.contains(it) } }?.let {
+                return it.second
             }
+            // Unknown service names still receive a stable, varied icon instead of one repeated placeholder.
+            val fallbackIcons = listOf("🧩", "📂", "🌐", "⭐", "🔧", "📋", "🔔", "🗂️", "📌", "🔑", "🧾", "📡")
+            return fallbackIcons[(service.trim().lowercase(Locale.ROOT).hashCode() and Int.MAX_VALUE) % fallbackIcons.size]
         }
         val cardColors = listOf(
             Color.rgb(232, 242, 255), Color.rgb(238, 246, 255),
