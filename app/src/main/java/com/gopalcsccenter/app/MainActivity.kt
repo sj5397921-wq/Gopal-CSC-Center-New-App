@@ -336,7 +336,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(18), 0, dp(8))
         })
-        setContentView(ScrollView(this).apply {
+        showScreen(ScrollView(this).apply {
             isFillViewport = true
             addView(page, android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -383,7 +383,7 @@ class MainActivity : AppCompatActivity() {
         }
         addButton(page, "नवीन खाते तयार करा") { showCustomerRegistration() }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(ScrollView(this).apply { isFillViewport = true; addView(page) })
+        showScreen(ScrollView(this).apply { isFillViewport = true; addView(page) })
     }
 
     private fun showCustomerRegistration() {
@@ -435,7 +435,7 @@ class MainActivity : AppCompatActivity() {
                 }
         }
         addButton(page, "लॉगिन पानावर जा") { showCustomerLogin() }
-        setContentView(ScrollView(this).apply { isFillViewport = true; addView(page) })
+        showScreen(ScrollView(this).apply { isFillViewport = true; addView(page) })
     }
 
     private fun showServices() {
@@ -546,7 +546,7 @@ class MainActivity : AppCompatActivity() {
             showHome()
         }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun getRequiredDocumentsForService(service: String): List<String> {
@@ -706,7 +706,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         addButton(page, "मागे जा") { showServices() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun showBill(service: String, customerName: String, phone: String, amount: Double, reference: String, paymentStatus: String, documentUris: List<android.net.Uri>) {
@@ -910,7 +910,7 @@ class MainActivity : AppCompatActivity() {
         })
         renderCustomers()
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun showCustomerLedger() {
@@ -1040,7 +1040,7 @@ class MainActivity : AppCompatActivity() {
         })
         renderLedgerCustomers()
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun showBillHistory() {
@@ -1180,7 +1180,7 @@ class MainActivity : AppCompatActivity() {
 
         renderResults()
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
 
@@ -1295,7 +1295,7 @@ class MainActivity : AppCompatActivity() {
         })
         renderPendingCustomers()
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun showApplicationTracking() {
@@ -1407,7 +1407,7 @@ class MainActivity : AppCompatActivity() {
         })
         render()
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun getApplicationDocumentName(uri: android.net.Uri): String {
@@ -1946,7 +1946,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
 
@@ -2084,7 +2084,7 @@ class MainActivity : AppCompatActivity() {
         }
         addButton(page, "अर्ज ट्रॅकिंग उघडा") { showApplicationTracking() }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
 
@@ -2436,7 +2436,7 @@ class MainActivity : AppCompatActivity() {
                 }
         }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
 
@@ -2539,7 +2539,7 @@ class MainActivity : AppCompatActivity() {
             showHome()
         }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(ScrollView(this).apply {
+        showScreen(ScrollView(this).apply {
             isFillViewport = true
             addView(page, android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2599,7 +2599,7 @@ class MainActivity : AppCompatActivity() {
                 reference.text.toString().trim(), payment.selectedItem.toString(), emptyList())
         }
         addButton(page, "Admin Dashboard") { showAdminDashboard() }
-        setContentView(ScrollView(this).apply {
+        showScreen(ScrollView(this).apply {
             isFillViewport = true
             addView(page, android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2636,7 +2636,7 @@ class MainActivity : AppCompatActivity() {
             cloudBillsListener = null
             showAdminDashboard()
         }
-        setContentView(page)
+        showScreen(page)
 
         cloudBillsListener = BillingRepository.listenToBills(
             onChanged = { bills ->
@@ -2746,7 +2746,7 @@ class MainActivity : AppCompatActivity() {
             showHome()
         }
         addButton(page, "मुख्य पानावर जा") { showHome() }
-        setContentView(page)
+        showScreen(page)
     }
 
     private fun showMessage(message: String) {
