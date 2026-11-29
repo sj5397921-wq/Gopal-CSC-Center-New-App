@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/gopal-csc-billing
+      - feature/login-home-redesign
 
 jobs:
   build:
