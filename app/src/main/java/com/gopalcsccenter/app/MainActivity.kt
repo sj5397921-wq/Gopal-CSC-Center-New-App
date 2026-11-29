@@ -2833,6 +2833,12 @@ class MainActivity : AppCompatActivity() {
                     setPadding(4, 8, 4, 8)
                 }
                 row.addView(name, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                val documentsButton = Button(this).apply {
+                    text = "कागदपत्रे"
+                    isAllCaps = false
+                    setOnClickListener { showServiceDocumentsManagement(service) }
+                }
+                row.addView(documentsButton)
                 val delete = Button(this).apply {
                     text = "Delete"
                     isAllCaps = false
@@ -2880,6 +2886,132 @@ class MainActivity : AppCompatActivity() {
 
         renderServices()
         addButton(page, "Admin Dashboard") { showAdminDashboard() }
+        showScreen(ScrollView(this).apply {
+            isFillViewport = true
+            addView(page, android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        })
+    }
+
+
+    private fun showServiceDocumentsManagement(service: String) {
+        if (firebaseAuth.currentUser?.email != authorizedAdminEmail) {
+            firebaseAuth.signOut()
+            showMessage("Admin प्रवेश नाकारला.")
+            showHome()
+            return
+        }
+
+        val page = createLayout()
+        addTitle(page, "आवश्यक कागदपत्रे")
+        page.addView(TextView(this).apply {
+            text = "सेवा: $service"
+            textSize = 17f
+            setTextColor(Color.rgb(20, 80, 160))
+            setPadding(4, 4, 4, 12)
+        })
+
+        val addRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val documentName = EditText(this).apply {
+            hint = "कागदपत्राचे नाव"
+            textSize = 16f
+            setSingleLine(true)
+            setPadding(12, 8, 12, 8)
+        }
+        addRow.addView(documentName, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val addDocument = Button(this).apply {
+            text = "जोडा"
+            isAllCaps = false
+        }
+        addRow.addView(addDocument)
+        page.addView(addRow)
+
+        val scroll = ScrollView(this)
+        val documentList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(documentList)
+        page.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+
+        val prefs = getSharedPreferences("gopal_csc_checklists", MODE_PRIVATE)
+        val key = "documents_" + service.hashCode()
+
+        fun saveDocuments(items: List<String>) {
+            val array = JSONArray()
+            items.forEach { array.put(it) }
+            prefs.edit().putString(key, array.toString()).apply()
+        }
+
+        fun renderDocuments() {
+            documentList.removeAllViews()
+            val documents = getRequiredDocumentsForService(service)
+            if (documents.isEmpty()) {
+                documentList.addView(TextView(this).apply {
+                    text = "या सेवेसाठी अजून कागदपत्रे जोडलेली नाहीत."
+                    textSize = 14f
+                    setTextColor(Color.DKGRAY)
+                    setPadding(8, 12, 8, 12)
+                })
+            }
+            documents.forEach { document ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(8, 4, 8, 4)
+                    setBackgroundColor(Color.rgb(240, 245, 250))
+                }
+                row.addView(TextView(this).apply {
+                    text = "• $document"
+                    textSize = 15f
+                    setTextColor(Color.DKGRAY)
+                    setPadding(4, 8, 4, 8)
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(Button(this).apply {
+                    text = "काढा"
+                    isAllCaps = false
+                    setOnClickListener {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("कागदपत्र काढायचे?")
+                            .setMessage(document)
+                            .setPositiveButton("काढा") { _, _ ->
+                                saveDocuments(getRequiredDocumentsForService(service).filterNot { it == document })
+                                renderDocuments()
+                                showMessage("कागदपत्र काढले.")
+                            }
+                            .setNegativeButton("रद्द", null)
+                            .show()
+                    }
+                })
+                documentList.addView(row, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 4, 0, 6) })
+            }
+        }
+
+        addDocument.setOnClickListener {
+            val value = documentName.text.toString().trim()
+            if (value.isBlank()) {
+                documentName.error = "कागदपत्राचे नाव टाका"
+                return@setOnClickListener
+            }
+            val current = getRequiredDocumentsForService(service)
+            if (current.any { it.equals(value, ignoreCase = true) }) {
+                documentName.error = "हे कागदपत्र आधीच जोडले आहे"
+                return@setOnClickListener
+            }
+            saveDocuments(current + value)
+            documentName.text.clear()
+            renderDocuments()
+            showMessage("कागदपत्र जोडले.")
+        }
+
+        renderDocuments()
+        addButton(page, "मागे जा") { showAdminServiceManagement() }
         showScreen(ScrollView(this).apply {
             isFillViewport = true
             addView(page, android.view.ViewGroup.LayoutParams(
