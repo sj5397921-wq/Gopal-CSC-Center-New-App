@@ -6,6 +6,8 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@drawable/gopal_logo"
+        android:roundIcon="@drawable/gopal_logo"
         android:label="Gopal CSC Center"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
