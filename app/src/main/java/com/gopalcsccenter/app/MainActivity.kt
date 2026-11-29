@@ -58,17 +58,17 @@ class MainActivity : AppCompatActivity() {
     private var restoringPreviousScreen = false
     private var skipHistoryForNextScreen = false
 
-    override fun setContentView(view: android.view.View) {
+    private fun showScreen(view: android.view.View) {
         if (skipHistoryForNextScreen) {
             skipHistoryForNextScreen = false
-        } else if (!restoringPreviousScreen) {
+        } else {
             val content = window.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
             val currentScreen = content?.getChildAt(0)
             if (currentScreen != null && currentScreen !== view) {
                 screenHistory.add(currentScreen)
             }
         }
-        super.setContentView(view)
+        setContentView(view)
     }
 
     override fun onBackPressed() {
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
             val previousScreen = screenHistory.removeAt(screenHistory.lastIndex)
             restoringPreviousScreen = true
             try {
-                super.setContentView(previousScreen)
+                setContentView(previousScreen)
             } finally {
                 restoringPreviousScreen = false
             }
