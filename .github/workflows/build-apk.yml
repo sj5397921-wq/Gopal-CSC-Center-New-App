@@ -10,6 +10,7 @@ on:
       - feature/android-back-navigation
       - feature/customer-quotation-box-layout
       - feature/admin-service-management
+      - fix/unlimited-services-name-icons
 
 jobs:
   build:
