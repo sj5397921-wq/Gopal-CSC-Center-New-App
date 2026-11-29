@@ -32,19 +32,38 @@ import com.google.firebase.FirebaseException
 
 class MainActivity : AppCompatActivity() {
 
-    private val services = listOf(
-        "आधार कार्ड सेवा",
-        "पॅन कार्ड सेवा",
-        "MahaDBT अर्ज",
-        "जात प्रमाणपत्र",
-        "उत्पन्न प्रमाणपत्र",
-        "रहिवासी प्रमाणपत्र",
-        "रेल्वे तिकीट बुकिंग",
-        "बस तिकीट बुकिंग",
-        "विमान तिकीट बुकिंग",
-        "ऑनलाइन फॉर्म",
-        "प्रिंट आणि झेरॉक्स"
-    )
+    private val services: MutableList<String> by lazy {
+        val defaults = listOf(
+            "आधार कार्ड सेवा",
+            "पॅन कार्ड सेवा",
+            "MahaDBT अर्ज",
+            "जात प्रमाणपत्र",
+            "उत्पन्न प्रमाणपत्र",
+            "रहिवासी प्रमाणपत्र",
+            "रेल्वे तिकीट बुकिंग",
+            "बस तिकीट बुकिंग",
+            "विमान तिकीट बुकिंग",
+            "ऑनलाइन फॉर्म",
+            "प्रिंट आणि झेरॉक्स"
+        )
+        val prefs = getSharedPreferences("gopal_csc_services", MODE_PRIVATE)
+        val saved = prefs.getString("service_list", null) ?: return@lazy defaults.toMutableList()
+        try {
+            val array = JSONArray(saved)
+            val loaded = MutableList(array.length()) { index -> array.optString(index).trim() }
+                .filter { it.isNotBlank() }.toMutableList()
+            if (loaded.isEmpty()) defaults.toMutableList() else loaded
+        } catch (_: Exception) {
+            defaults.toMutableList()
+        }
+    }
+
+    private fun saveServiceList() {
+        val array = JSONArray()
+        services.forEach { array.put(it) }
+        getSharedPreferences("gopal_csc_services", MODE_PRIVATE)
+            .edit().putString("service_list", array.toString()).apply()
+    }
 
     private lateinit var layout: LinearLayout
     private var pendingPdfFile: File? = null
@@ -451,7 +470,7 @@ class MainActivity : AppCompatActivity() {
         addTitle(page, "उपलब्ध सेवा")
 
         val intro = TextView(this).apply {
-            text = "आपल्यासाठी उपलब्ध 11 डिजिटल सेवा"
+            text = "आपल्यासाठी उपलब्ध ${services.size} डिजिटल सेवा"
             textSize = 15f
             setTextColor(Color.rgb(90, 100, 115))
             gravity = Gravity.CENTER
@@ -2707,13 +2726,128 @@ class MainActivity : AppCompatActivity() {
         addButton(page, "Cloud बिल रेकॉर्ड / Live Sync") { showCloudBillingRecords() }
         addButton(page, "नवीन बिल तयार करा") { showAdminCreateBill() }
         addButton(page, "सेवा शुल्क व्यवस्थापन") { showAdminFeePanel() }
-        addButton(page, "Dashboard पुन्हा अपडेट करा") { showAdminDashboard() }
+        addButton(page, "उपलब्ध सेवा व्यवस्थापन") { showAdminServiceManagement() }
         addButton(page, "Logout") {
             firebaseAuth.signOut()
             showMessage("Admin Logout झाले.")
             showHome()
         }
         addButton(page, "मुख्य पानावर जा") { showHome() }
+        showScreen(ScrollView(this).apply {
+            isFillViewport = true
+            addView(page, android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        })
+    }
+
+    private fun showAdminServiceManagement() {
+        if (firebaseAuth.currentUser?.email != authorizedAdminEmail) {
+            firebaseAuth.signOut()
+            showMessage("Admin प्रवेश नाकारला.")
+            showHome()
+            return
+        }
+
+        val page = createLayout()
+        addTitle(page, "उपलब्ध सेवा व्यवस्थापन")
+        val note = TextView(this).apply {
+            text = "येथून नवीन सेवा जोडा किंवा नको असलेली सेवा Delete करा. बदल ग्राहकांच्या उपलब्ध सेवा यादीत आणि नवीन बिलाच्या सेवा यादीत दिसतील."
+            textSize = 14f
+            setTextColor(Color.DKGRAY)
+            setPadding(4, 4, 4, 12)
+        }
+        page.addView(note)
+
+        val addRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val serviceName = EditText(this).apply {
+            hint = "नवीन सेवेचे नाव"
+            textSize = 16f
+            setSingleLine(true)
+            setPadding(12, 8, 12, 8)
+        }
+        addRow.addView(serviceName, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val addService = Button(this).apply {
+            text = "सेवा जोडा"
+            isAllCaps = false
+        }
+        addRow.addView(addService)
+        page.addView(addRow)
+
+        val listScroll = ScrollView(this)
+        val serviceList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        listScroll.addView(serviceList)
+        page.addView(listScroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+
+        fun renderServices() {
+            serviceList.removeAllViews()
+            services.forEach { service ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(10, 8, 10, 8)
+                    setBackgroundColor(Color.rgb(240, 245, 250))
+                }
+                val name = TextView(this).apply {
+                    text = service
+                    textSize = 16f
+                    setTextColor(Color.rgb(35, 48, 65))
+                    setPadding(4, 8, 4, 8)
+                }
+                row.addView(name, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                val delete = Button(this).apply {
+                    text = "Delete"
+                    isAllCaps = false
+                    setOnClickListener {
+                        if (services.size <= 1) {
+                            showMessage("किमान एक सेवा उपलब्ध ठेवणे आवश्यक आहे.")
+                            return@setOnClickListener
+                        }
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("सेवा Delete करायची?")
+                            .setMessage(service)
+                            .setPositiveButton("Delete") { _, _ ->
+                                services.remove(service)
+                                saveServiceList()
+                                renderServices()
+                                showMessage("सेवा Delete झाली.")
+                            }
+                            .setNegativeButton("रद्द", null)
+                            .show()
+                    }
+                }
+                row.addView(delete)
+                serviceList.addView(row, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 4, 0, 6) })
+            }
+        }
+
+        addService.setOnClickListener {
+            val value = serviceName.text.toString().trim()
+            if (value.isBlank()) {
+                serviceName.error = "सेवेचे नाव टाका"
+                return@setOnClickListener
+            }
+            if (services.any { it.equals(value, ignoreCase = true) }) {
+                serviceName.error = "ही सेवा आधीच उपलब्ध आहे"
+                return@setOnClickListener
+            }
+            services.add(value)
+            saveServiceList()
+            serviceName.text.clear()
+            renderServices()
+            showMessage("नवीन सेवा जोडली गेली.")
+        }
+
+        renderServices()
+        addButton(page, "Admin Dashboard") { showAdminDashboard() }
         showScreen(ScrollView(this).apply {
             isFillViewport = true
             addView(page, android.view.ViewGroup.LayoutParams(
