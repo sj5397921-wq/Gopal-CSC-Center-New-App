@@ -56,9 +56,12 @@ class MainActivity : AppCompatActivity() {
     private var cloudBillsListener: ListenerRegistration? = null
     private val screenHistory = mutableListOf<android.view.View>()
     private var restoringPreviousScreen = false
+    private var skipHistoryForNextScreen = false
 
     override fun setContentView(view: android.view.View) {
-        if (!restoringPreviousScreen) {
+        if (skipHistoryForNextScreen) {
+            skipHistoryForNextScreen = false
+        } else if (!restoringPreviousScreen) {
             val content = window.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
             val currentScreen = content?.getChildAt(0)
             if (currentScreen != null && currentScreen !== view) {
@@ -192,6 +195,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showHome() {
         screenHistory.clear()
+        skipHistoryForNextScreen = true
         val density = resources.displayMetrics.density
         fun dp(value: Int): Int = (value * density).toInt()
 
