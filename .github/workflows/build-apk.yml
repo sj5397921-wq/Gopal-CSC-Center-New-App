@@ -8,6 +8,7 @@ on:
       - feature/gopal-csc-billing
       - feature/login-home-redesign
       - feature/android-back-navigation
+      - feature/customer-quotation-box-layout
 
 jobs:
   build:
