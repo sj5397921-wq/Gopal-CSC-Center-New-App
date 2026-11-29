@@ -5,6 +5,7 @@ import android.provider.OpenableColumns
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.graphics.Paint
+import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import java.io.File
@@ -734,7 +735,7 @@ class MainActivity : AppCompatActivity() {
         """.trimIndent()
         val savedDocuments = persistApplicationDocuments(billNumber, documentUris)
         saveBillRecord(billNumber, date, customerName, phone, service, amount, reference, paymentStatus, receipt, savedDocuments)
-        val pdf = createReceiptPdf(receipt, billNumber)
+        val pdf = createQuotationPdf(billNumber, date, customerName, phone, service, reference, amount, paymentStatus)
         AlertDialog.Builder(this).setTitle("कोटेशन PDF तयार झाले").setMessage(receipt)
             .setPositiveButton("Share") { _, _ -> sharePdf(pdf) }
             .setNeutralButton("PDF सेव्ह") { _, _ -> savePdf(pdf, billNumber) }
@@ -2246,6 +2247,137 @@ class MainActivity : AppCompatActivity() {
             now.get(java.util.Calendar.MONTH),
             now.get(java.util.Calendar.DAY_OF_MONTH)
         ).show()
+    }
+
+
+    private fun createQuotationPdf(
+        billNumber: String,
+        date: String,
+        customerName: String,
+        phone: String,
+        service: String,
+        reference: String,
+        amount: Double,
+        paymentStatus: String
+    ): File {
+        val document = PdfDocument()
+        val pageWidth = 595
+        val pageHeight = 842
+        val page = document.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create())
+        val canvas = page.canvas
+
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(35, 78, 130)
+            style = Paint.Style.STROKE
+            strokeWidth = 2.2f
+        }
+        val thinLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(190, 205, 220)
+            style = Paint.Style.STROKE
+            strokeWidth = 1f
+        }
+        val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(20, 67, 120)
+            textSize = 23f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(70, 85, 100)
+            textSize = 11f
+        }
+        val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(65, 75, 90)
+            textSize = 12f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            textSize = 14f
+        }
+        val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.DKGRAY
+            textSize = 11f
+        }
+        val amountPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(20, 105, 75)
+            textSize = 21f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+
+        // Outer page frame and branded heading
+        canvas.drawRoundRect(24f, 24f, 571f, 818f, 12f, 12f, borderPaint)
+        try {
+            val logo = BitmapFactory.decodeResource(resources, R.drawable.gopal_logo)
+            if (logo != null) {
+                val dst = android.graphics.Rect(42, 42, 100, 100)
+                canvas.drawBitmap(logo, null, dst, Paint(Paint.ANTI_ALIAS_FLAG))
+                logo.recycle()
+            }
+        } catch (_: Exception) { }
+
+        canvas.drawText("GOPAL CSC CENTER", 112f, 62f, headerPaint)
+        canvas.drawText("Online Government & Digital Services", 112f, 82f, subPaint)
+        canvas.drawText("संचालक: Suresh Jadhav  |  मोबाईल: 7875277904", 112f, 101f, subPaint)
+        canvas.drawLine(40f, 118f, 555f, 118f, borderPaint)
+
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(20, 67, 120)
+            textSize = 19f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        canvas.drawText("सेवा शुल्क कोटेशन / QUOTATION", 150f, 151f, titlePaint)
+
+        // Quotation metadata panel
+        canvas.drawRoundRect(40f, 169f, 555f, 235f, 7f, 7f, thinLine)
+        canvas.drawText("कोटेशन क्रमांक", 55f, 191f, labelPaint)
+        canvas.drawText(billNumber, 55f, 211f, valuePaint)
+        canvas.drawText("दिनांक", 355f, 191f, labelPaint)
+        canvas.drawText(date, 355f, 211f, valuePaint)
+
+        // Customer information box
+        canvas.drawRoundRect(40f, 250f, 555f, 365f, 7f, 7f, thinLine)
+        canvas.drawText("ग्राहकाची माहिती", 55f, 275f, labelPaint)
+        canvas.drawLine(55f, 285f, 540f, 285f, thinLine)
+        canvas.drawText("ग्राहकाचे पूर्ण नाव", 55f, 310f, labelPaint)
+        canvas.drawText(customerName.take(42), 220f, 310f, valuePaint)
+        canvas.drawText("मोबाईल नंबर", 55f, 340f, labelPaint)
+        canvas.drawText(phone, 220f, 340f, valuePaint)
+
+        // Service details table
+        canvas.drawRoundRect(40f, 380f, 555f, 535f, 7f, 7f, thinLine)
+        canvas.drawRoundRect(40f, 380f, 555f, 414f, 7f, 7f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(235, 242, 250)
+            style = Paint.Style.FILL
+        })
+        canvas.drawText("सेवा तपशील", 55f, 402f, labelPaint)
+        canvas.drawText("सेवेचे नाव", 55f, 442f, labelPaint)
+        canvas.drawText(service.take(48), 190f, 442f, valuePaint)
+        canvas.drawLine(55f, 455f, 540f, 455f, thinLine)
+        canvas.drawText("अर्ज / संदर्भ क्रमांक", 55f, 482f, labelPaint)
+        canvas.drawText(reference.ifBlank { "नमूद नाही" }.take(42), 220f, 482f, valuePaint)
+        canvas.drawLine(55f, 495f, 540f, 495f, thinLine)
+        canvas.drawText("पेमेंट स्थिती", 55f, 520f, labelPaint)
+        canvas.drawText(paymentStatus, 220f, 520f, valuePaint)
+
+        // Amount summary panel
+        canvas.drawRoundRect(40f, 550f, 555f, 630f, 7f, 7f, thinLine)
+        canvas.drawText("एकूण अंदाजित सेवा शुल्क", 58f, 580f, labelPaint)
+        canvas.drawText("₹ " + String.format(Locale.US, "%.2f", amount), 365f, 594f, amountPaint)
+        canvas.drawText("टीप: हे कोटेशन आहे. प्रत्यक्ष शुल्क सेवेनुसार बदलू शकते.", 58f, 614f, smallPaint)
+
+        // Footer note and signature area
+        canvas.drawText("ग्राहकांसाठी सूचना", 48f, 666f, labelPaint)
+        canvas.drawText("वरील शुल्क हे निवडलेल्या सेवेचे अंदाजित शुल्क आहे.", 48f, 688f, smallPaint)
+        canvas.drawText("अधिक माहितीसाठी Gopal CSC Center येथे संपर्क साधा.", 48f, 707f, smallPaint)
+        canvas.drawLine(355f, 750f, 535f, 750f, thinLine)
+        canvas.drawText("अधिकृत स्वाक्षरी", 390f, 770f, labelPaint)
+        canvas.drawText("धन्यवाद! आपली सेवा करण्याची संधी दिल्याबद्दल आभारी आहोत.", 48f, 795f, smallPaint)
+
+        document.finishPage(page)
+        val file = File(cacheDir, "Gopal-CSC-Quotation-$billNumber.pdf")
+        FileOutputStream(file).use { document.writeTo(it) }
+        document.close()
+        return file
     }
 
     private fun createReceiptPdf(receipt: String, billNumber: String): File {
