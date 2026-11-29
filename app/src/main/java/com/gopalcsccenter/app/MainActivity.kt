@@ -1443,7 +1443,52 @@ class MainActivity : AppCompatActivity() {
                             }.setNegativeButton("बंद", null).show()
                     }
                 }
-                results.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) })
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(6, 4, 6, 4)
+                    setBackgroundColor(Color.rgb(240, 245, 250))
+                }
+                card.addView(row, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                if (isAdmin) {
+                    val deleteButton = Button(this).apply {
+                        text = "डिलीट"
+                        isAllCaps = false
+                        setTextColor(Color.WHITE)
+                        setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190, 45, 45)))
+                        setOnClickListener {
+                            AlertDialog.Builder(this@MainActivity)
+                                .setTitle("अर्ज डिलीट करायचा?")
+                                .setMessage("ग्राहक: $name\\nअर्ज क्र.: $appNo\\nहा अर्ज आणि त्याची जोडलेली कागदपत्रे हटवली जातील. ही कृती परत करता येणार नाही.")
+                                .setPositiveButton("हो, डिलीट करा") { _, _ ->
+                                    val currentRecords = loadBillRecords()
+                                    val updatedRecords = JSONArray()
+                                    for (recordIndex in 0 until currentRecords.length()) {
+                                        val record = currentRecords.optJSONObject(recordIndex) ?: continue
+                                        if (record.optString("billNumber") != billNo) updatedRecords.put(record)
+                                    }
+                                    getSharedPreferences("gopal_csc_records", MODE_PRIVATE)
+                                        .edit().putString("bills", updatedRecords.toString()).apply()
+                                    File(filesDir, "application_documents/$billNo").deleteRecursively()
+                                    BillingRepository.deleteBill(billNo) { success, error ->
+                                        runOnUiThread {
+                                            if (!success) Toast.makeText(this@MainActivity,
+                                                "फोनमधून अर्ज डिलीट झाला; Cloud मधून डिलीट करताना त्रुटी: ${error ?: "त्रुटी"}",
+                                                Toast.LENGTH_LONG).show()
+                                            else Toast.makeText(this@MainActivity, "अर्ज डिलीट झाला.", Toast.LENGTH_SHORT).show()
+                                            render()
+                                        }
+                                    }
+                                }
+                                .setNegativeButton("रद्द", null)
+                                .show()
+                        }
+                    }
+                    card.addView(deleteButton, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                    ))
+                }
+                results.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) })
             }
             if (count == 0) results.addView(TextView(this).apply { text = "अर्ज सापडला नाही."; textSize = 16f; setTextColor(Color.DKGRAY); gravity = Gravity.CENTER; setPadding(12, 24, 12, 24) })
             dateLabel.text = if (selectedDate.isEmpty()) "निवडलेली तारीख: सर्व दिवस" else
