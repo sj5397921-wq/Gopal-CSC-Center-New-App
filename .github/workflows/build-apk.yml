@@ -61,3 +61,4 @@ jobs:
         with:
           name: Gopal-CSC-Center-Release-APK
           path: app/build/outputs/apk/release/*.apk
+# Rebuild after service icon matching correction
