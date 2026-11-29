@@ -736,10 +736,11 @@ class MainActivity : AppCompatActivity() {
         val savedDocuments = persistApplicationDocuments(billNumber, documentUris)
         saveBillRecord(billNumber, date, customerName, phone, service, amount, reference, paymentStatus, receipt, savedDocuments)
         val pdf = createQuotationPdf(billNumber, date, customerName, phone, service, reference, amount, paymentStatus)
-        AlertDialog.Builder(this).setTitle("कोटेशन PDF तयार झाले").setMessage(receipt)
-            .setPositiveButton("Share") { _, _ -> sharePdf(pdf) }
-            .setNeutralButton("PDF सेव्ह") { _, _ -> savePdf(pdf, billNumber) }
-            .setNegativeButton("OK", null)
+        AlertDialog.Builder(this).setTitle("कोटेशन PDF तयार झाले")
+            .setMessage("तुमचे कोटेशन आता बॉक्स फॉरमॅट PDF मध्ये तयार आहे. PDF पाहण्यासाठी खालील पर्याय निवडा.")
+            .setPositiveButton("PDF पाहा") { _, _ -> openPdf(pdf) }
+            .setNeutralButton("WhatsApp Share") { _, _ -> sharePdf(pdf) }
+            .setNegativeButton("PDF सेव्ह") { _, _ -> savePdf(pdf, billNumber) }
             .show()
     }
 
