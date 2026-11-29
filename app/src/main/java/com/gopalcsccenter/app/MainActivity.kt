@@ -163,21 +163,149 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHome() {
-        layout = createLayout()
-        addBrandHeader(layout)
-        val subtitle = TextView(this).apply {
-            text = "आपल्या सर्व डिजिटल सेवा एकाच ठिकाणी"
-            textSize = 17f
-            setTextColor(Color.DKGRAY)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, 22)
+        val density = resources.displayMetrics.density
+        fun dp(value: Int): Int = (value * density).toInt()
+
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(28), dp(22), dp(28))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(232, 243, 255), Color.rgb(239, 250, 244), Color.WHITE)
+            )
         }
-        layout.addView(subtitle)
-        addButton(layout, "ग्राहक लॉगिन") { showCustomerLogin() }
-        addButton(layout, "Admin Login") { showAdminInfo() }
+
+        val brandCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(0, 91, 172), Color.rgb(0, 139, 104))
+            ).apply { cornerRadius = dp(26).toFloat() }
+            elevation = dp(7).toFloat()
+        }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.gopal_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Gopal CSC Center Logo"
+        }
+        brandCard.addView(logo, LinearLayout.LayoutParams(dp(112), dp(112)))
+        brandCard.addView(TextView(this).apply {
+            text = "Gopal CSC Center"
+            textSize = 25f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(0, dp(10), 0, dp(3))
+        })
+        brandCard.addView(TextView(this).apply {
+            text = "Digital Services • आपल्या सेवेत सदैव"
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+        page.addView(brandCard, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(22) })
+
+        page.addView(TextView(this).apply {
+            text = "आपले स्वागत आहे!"
+            textSize = 24f
+            setTextColor(Color.rgb(25, 53, 83))
+            gravity = Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        page.addView(TextView(this).apply {
+            text = "पुढे जाण्यासाठी आपला लॉगिन पर्याय निवडा"
+            textSize = 14f
+            setTextColor(Color.rgb(92, 108, 124))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, dp(22))
+        })
+
+        fun addLoginCard(
+            symbol: String,
+            heading: String,
+            description: String,
+            startColor: Int,
+            endColor: Int,
+            action: () -> Unit
+        ) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(18), dp(16), dp(18))
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(startColor, endColor)
+                ).apply { cornerRadius = dp(22).toFloat() }
+                elevation = dp(6).toFloat()
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+            }
+            val icon = TextView(this).apply {
+                text = symbol
+                textSize = 31f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(Color.argb(42, 255, 255, 255))
+                    setStroke(dp(1), Color.argb(130, 255, 255, 255))
+                }
+            }
+            card.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
+            val labels = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), 0, 0, 0)
+            }
+            labels.addView(TextView(this).apply {
+                text = heading
+                textSize = 20f
+                setTextColor(Color.WHITE)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            })
+            labels.addView(TextView(this).apply {
+                text = description
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(4), 0, 0)
+            })
+            card.addView(labels, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            card.addView(TextView(this).apply {
+                text = "›"
+                textSize = 34f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+            })
+            page.addView(card, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(16) })
+        }
+
+        addLoginCard(
+            "🛡️", "Admin Login", "प्रशासक प्रवेश • सेवा व बिल व्यवस्थापन",
+            Color.rgb(15, 91, 190), Color.rgb(38, 139, 224)
+        ) { showAdminInfo() }
+
+        addLoginCard(
+            "👤", "ग्राहक Login", "उपलब्ध डिजिटल सेवा पाहा व अर्ज करा",
+            Color.rgb(0, 133, 91), Color.rgb(30, 174, 119)
+        ) { showCustomerLogin() }
+
+        page.addView(TextView(this).apply {
+            text = "विश्वासार्ह • जलद • सुरक्षित सेवा"
+            textSize = 13f
+            setTextColor(Color.rgb(92, 108, 124))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(8))
+        })
         setContentView(ScrollView(this).apply {
             isFillViewport = true
-            addView(layout, android.view.ViewGroup.LayoutParams(
+            addView(page, android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             ))
