@@ -2370,8 +2370,43 @@ class MainActivity : AppCompatActivity() {
         canvas.drawText("ग्राहकांसाठी सूचना", 48f, 666f, labelPaint)
         canvas.drawText("वरील शुल्क हे निवडलेल्या सेवेचे अंदाजित शुल्क आहे.", 48f, 688f, smallPaint)
         canvas.drawText("अधिक माहितीसाठी Gopal CSC Center येथे संपर्क साधा.", 48f, 707f, smallPaint)
-        canvas.drawLine(355f, 750f, 535f, 750f, thinLine)
-        canvas.drawText("अधिकृत स्वाक्षरी", 390f, 770f, labelPaint)
+        // Authorized digital-style signature and circular center stamp
+        val signaturePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(20, 67, 120)
+            textSize = 21f
+            typeface = android.graphics.Typeface.create("cursive", android.graphics.Typeface.BOLD_ITALIC)
+        }
+        canvas.drawText("Suresh Jadhav", 315f, 724f, signaturePaint)
+        canvas.drawLine(310f, 739f, 445f, 739f, thinLine)
+        canvas.drawText("अधिकृत स्वाक्षरी", 333f, 759f, labelPaint)
+
+        val stampPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(0, 105, 78)
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f
+        }
+        val stampTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(0, 105, 78)
+            textSize = 8.5f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val stampCx = 500f
+        val stampCy = 718f
+        canvas.drawCircle(stampCx, stampCy, 43f, stampPaint)
+        canvas.drawCircle(stampCx, stampCy, 37f, stampPaint)
+        val stampArc = android.graphics.Path().apply {
+            addArc(stampCx - 33f, stampCy - 33f, stampCx + 33f, stampCy + 33f, 205f, 130f)
+        }
+        canvas.drawTextOnPath("GOPAL CSC CENTER", stampArc, 0f, 0f, stampTextPaint)
+        val stampCenterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(0, 105, 78)
+            textSize = 17f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("GSC", stampCx, stampCy + 5f, stampCenterPaint)
+        canvas.drawText("AUTHORIZED", stampCx, stampCy + 20f, stampTextPaint)
         canvas.drawText("धन्यवाद! आपली सेवा करण्याची संधी दिल्याबद्दल आभारी आहोत.", 48f, 795f, smallPaint)
 
         document.finishPage(page)
