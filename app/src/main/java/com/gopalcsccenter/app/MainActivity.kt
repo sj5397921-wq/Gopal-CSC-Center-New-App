@@ -484,7 +484,24 @@ class MainActivity : AppCompatActivity() {
             setPadding(2, 2, 2, 10)
         }
 
-        val serviceIcons = listOf("🪪", "💳", "🌾", "📜", "💰", "🏠", "🚆", "🚌", "✈️", "📝", "🖨️")
+        fun serviceIconFor(service: String): String {
+            val name = service.lowercase(Locale.ROOT)
+            return when {
+                listOf("आधार", "aadhaar", "aadhar").any { name.contains(it) } -> "🪪"
+                listOf("पॅन", "pan card", "pan").any { name.contains(it) } -> "💳"
+                listOf("महाडिबीटी", "mahadbt", "शेतकरी", "कृषी", "बियाणे", "पीक", "farmer", "crop", "agri").any { name.contains(it) } -> "🌾"
+                listOf("जात", "उत्पन्न", "रहिवासी", "प्रमाणपत्र", "certificate", "caste", "income", "domicile").any { name.contains(it) } -> "📜"
+                listOf("lic", "विमा", "इन्शुरन्स", "पेन्शन", "प्रीमियम", "insurance", "pension").any { name.contains(it) } -> "💰"
+                listOf("घर", "मालमत्ता", "property", "housing").any { name.contains(it) } -> "🏠"
+                listOf("रेल्वे", "ट्रेन", "railway", "train").any { name.contains(it) } -> "🚆"
+                listOf("बस", "bus").any { name.contains(it) } -> "🚌"
+                listOf("विमान", "flight", "air ticket").any { name.contains(it) } -> "✈️"
+                listOf("फॉर्म", "अर्ज", "form", "application").any { name.contains(it) } -> "📝"
+                listOf("प्रिंट", "झेरॉक्स", "xerox", "print").any { name.contains(it) } -> "🖨️"
+                listOf("बँक", "बँकिंग", "bank", "payment", "पेमेंट").any { name.contains(it) } -> "🏦"
+                else -> "🧩"
+            }
+        }
         val cardColors = listOf(
             Color.rgb(232, 242, 255), Color.rgb(238, 246, 255),
             Color.rgb(235, 248, 239), Color.rgb(250, 241, 255),
@@ -522,7 +539,7 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val icon = TextView(this).apply {
-                        text = serviceIcons[serviceIndex % serviceIcons.size]
+                        text = serviceIconFor(service)
                         textSize = 29f
                         gravity = Gravity.CENTER
                     }
