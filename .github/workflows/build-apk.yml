@@ -11,6 +11,7 @@ on:
       - feature/customer-quotation-box-layout
       - feature/admin-service-management
       - fix/unlimited-services-name-icons
+      - fix/customer-application-cloud-sync
 
 jobs:
   build:
