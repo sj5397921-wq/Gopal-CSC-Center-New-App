@@ -6,6 +6,11 @@ service cloud.firestore {
         && request.auth.token.email == "636657750019@gopalcsccenter.app";
     }
 
+    function isGopalCustomer() {
+      return request.auth != null
+        && request.auth.token.email.matches('customer-[0-9]{10}@gopalcsccenter[.]app');
+    }
+
     match /billingRecords/{billId} {
       allow read: if isGopalAdmin();
       allow create: if isGopalAdmin()
@@ -17,6 +22,18 @@ service cloud.firestore {
         && request.resource.data.billNumber == billId
         && request.resource.data.createdBy == resource.data.createdBy;
       allow delete: if isGopalAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow create: if isGopalCustomer()
+        && request.resource.data.billNumber == applicationId
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.submittedByEmail == request.auth.token.email
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 0;
+      allow read: if isGopalAdmin()
+        || (request.auth != null && resource.data.createdBy == request.auth.uid);
+      allow update, delete: if isGopalAdmin();
     }
 
     // Deny all other Firestore access unless separately authorized rules are added.
