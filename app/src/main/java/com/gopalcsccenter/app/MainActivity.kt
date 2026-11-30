@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private val firebaseAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
     private var adminVerificationId: String? = null
     private var cloudBillsListener: ListenerRegistration? = null
+    private var cloudApplicationsListener: ListenerRegistration? = null
     private val screenHistory = mutableListOf<android.view.View>()
     private var restoringPreviousScreen = false
     private var skipHistoryForNextScreen = false
@@ -1393,9 +1394,37 @@ class MainActivity : AppCompatActivity() {
         scroll.addView(results)
         page.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         val statuses = arrayOf("अर्ज प्राप्त", "प्रक्रियेत", "पूर्ण")
+        var cloudApplications: List<Map<String, Any>> = emptyList()
         fun render() {
             results.removeAllViews()
             val records = loadBillRecords()
+            // Merge cross-device Cloud submissions with this phone's local records.
+            cloudApplications.forEach { cloud ->
+                val cloudBillNo = cloud["billNumber"]?.toString().orEmpty()
+                if (cloudBillNo.isBlank()) return@forEach
+                val cloudItem = JSONObject()
+                cloud.forEach { (key, value) ->
+                    when (value) {
+                        is Map<*, *> -> cloudItem.put(key, JSONObject(value))
+                        is List<*> -> cloudItem.put(key, JSONArray(value))
+                        else -> cloudItem.put(key, value)
+                    }
+                }
+                val rawDocuments = cloud["documents"]
+                if (rawDocuments is String) {
+                    try { cloudItem.put("documents", JSONArray(rawDocuments)) } catch (_: Exception) {}
+                }
+                var replaced = false
+                for (index in 0 until records.length()) {
+                    val existing = records.optJSONObject(index) ?: continue
+                    if (existing.optString("billNumber") == cloudBillNo) {
+                        records.put(index, cloudItem)
+                        replaced = true
+                        break
+                    }
+                }
+                if (!replaced) records.put(cloudItem)
+            }
             val query = search.text.toString().trim()
             var count = 0
             for (i in records.length() - 1 downTo 0) {
@@ -1511,8 +1540,29 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
         render()
-        addButton(page, "मुख्य पानावर जा") { showHome() }
+        addButton(page, "मुख्य पानावर जा") {
+            cloudApplicationsListener?.remove()
+            cloudApplicationsListener = null
+            showHome()
+        }
         showScreen(page)
+        cloudApplicationsListener?.remove()
+        cloudApplicationsListener = null
+        if (isAdmin) {
+            cloudApplicationsListener = BillingRepository.listenToApplications(
+                onChanged = { applications ->
+                    runOnUiThread {
+                        cloudApplications = applications
+                        render()
+                    }
+                },
+                onError = { error ->
+                    runOnUiThread {
+                        note.text = "Cloud अर्ज Sync त्रुटी: $error"
+                    }
+                }
+            )
+        }
     }
 
     private fun getApplicationDocumentName(uri: android.net.Uri): String {
@@ -1861,12 +1911,19 @@ class MainActivity : AppCompatActivity() {
                 break
             }
         }
+        if (found) {
+            getSharedPreferences("gopal_csc_records", MODE_PRIVATE).edit()
+                .putString("bills", records.toString()).apply()
+        }
+        BillingRepository.updateApplicationStatus(billNumber, status) { success, error ->
+            runOnUiThread {
+                if (!success) showMessage("Cloud स्थिती अपडेट झाली नाही: ${error ?: "त्रुटी"}")
+            }
+        }
         if (!found) {
-            showMessage("अर्ज नोंद सापडली नाही.")
+            showMessage("Cloud अर्जाची स्थिती अपडेट करण्यासाठी पाठवली.")
             return
         }
-        getSharedPreferences("gopal_csc_records", MODE_PRIVATE).edit()
-            .putString("bills", records.toString()).apply()
         if (alreadyPrepared) {
             showMessage("या स्थितीसाठी SMS मजकूर आधीच तयार केला आहे.")
             return
@@ -3344,6 +3401,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         cloudBillsListener?.remove()
         cloudBillsListener = null
+        cloudApplicationsListener?.remove()
+        cloudApplicationsListener = null
         super.onDestroy()
     }
 
